@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wang Weize | Masterclass Mandarin & Bisnis</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === TEMA CHINA KUNO EKSKLUSIF === */
+        :root { --imperial-red: #C41E3A; --emperor-gold: #D4AF37; --ink-black: #1a1a1a; --rice-paper: #FDF6E3; }
+        body { background-color: var(--rice-paper); color: var(--ink-black); font-family: 'Noto Serif SC', serif; background-image: url('https://www.transparenttextures.com/patterns/natural-paper.png'); overflow-x: hidden; scroll-behavior: smooth; padding-bottom: 120px; }
+        
+        /* === ANIMASI & BRANDING === */
+        .emperor-name { font-family: 'Ma Shan Zheng', cursive; background: linear-gradient(90deg, #D4AF37, #FFF5B7, #D4AF37); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer 3s linear infinite, float 4s ease-in-out infinite; display: inline-block; filter: drop-shadow(2px 4px 6px rgba(196,30,58,0.3)); }
+        @keyframes shimmer { to { background-position: 200% center; } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+        @keyframes breathe { 0%, 100% { border-color: #C41E3A; box-shadow: 6px 6px 0 #C41E3A; } 50% { border-color: #D4AF37; box-shadow: 8px 8px 0 #D4AF37; } }
+        
+        .imperial-particle { position: fixed; top: -10px; pointer-events: none; z-index: 0; opacity: 0.1; animation: fall linear infinite; font-size: 24px; color: var(--emperor-gold); }
+        .glass-scroll { background: rgba(253, 246, 227, 0.95); backdrop-filter: blur(8px); border: 2px solid var(--imperial-red); border-radius: 8px; padding: 24px; box-shadow: 4px 4px 0 var(--imperial-red); transition: all 0.3s; margin-bottom: 20px; }
+        .glass-scroll:hover { box-shadow: 6px 6px 0 var(--emperor-gold); border-color: var(--emperor-gold); }
+        
+        /* === UI KOMPONEN EDUKASI === */
+        .hidden-tab { display: none !important; }
+        .active-nav { background: var(--imperial-red) !important; color: var(--emperor-gold) !important; transform: translateY(-2px); border-top: 2px solid var(--emperor-gold); }
+        
+        /* Flashcard 3D */
+        .flashcard-container { perspective: 1000px; cursor: pointer; height: 160px; }
+        .flashcard { width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; position: relative; }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back { width: 100%; height: 100%; position: absolute; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 8px; border: 2px solid var(--imperial-red); }
+        .flashcard-front { background: white; }
+        .flashcard-back { background: var(--imperial-red); color: var(--emperor-gold); transform: rotateY(180deg); border-color: var(--emperor-gold); }
+        
+        /* Custom Checkbox */
+        .day-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--imperial-red); padding-bottom: 10px; margin-bottom: 20px; }
+        .progress-check { display: flex; align-items: center; gap: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: bold; background: #eee; padding: 5px 10px; border-radius: 20px; cursor: pointer; transition: 0.3s; }
+        .progress-check.done { background: #10B981; color: white; }
+        
+        /* Canvas Papan Tulis */
+        canvas { touch-action: none; cursor: crosshair; }
+        .ghost-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 180px; font-family: 'Ma Shan Zheng'; color: rgba(0,0,0,0.08); pointer-events: none; user-select: none; }
+
+        /* === CHATBOT KONSULTAN === */
+        #chat-window { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: bottom right; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .chat-user { background: var(--emperor-gold); color: black; padding: 10px 14px; border-radius: 15px 15px 2px 15px; font-size: 12px; font-weight: 800; margin-bottom: 8px; display: inline-block; float: right; clear: both;}
+        .chat-ai { background: var(--imperial-red); color: white; padding: 12px 14px; border-radius: 15px 15px 15px 2px; font-size: 12px; margin-bottom: 8px; display: inline-block; float: left; clear: both; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
+        .quick-btn { background: #1a1a1a; color: var(--emperor-gold); border: 1px solid var(--emperor-gold); padding: 4px 10px; font-size: 10px; border-radius: 4px; margin: 2px 2px 0 0; cursor: pointer; transition: 0.2s; font-weight: bold; }
+        .quick-btn:hover { background: var(--emperor-gold); color: #1a1a1a; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--imperial-red); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="particle-container"></div>
+    <div style="position: fixed; top: 10px; left: 10px; font-size: 48px; opacity: 0.1; pointer-events: none; transform: rotate(-15deg); z-index: 0;">🐉</div>
+    <div style="position: fixed; bottom: 100px; right: 10px; font-size: 64px; opacity: 0.1; pointer-events: none; transform: rotate(15deg); z-index: 0;">🏮</div>
+
+    <header class="p-8 md:p-12 text-center relative overflow-hidden z-10 mt-4">
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-red-900 via-red-600 to-red-900"></div>
+        <div class="mt-4 relative z-10">
+            <p class="text-[10px] md:text-xs tracking-[0.4em] font-black text-red-800 uppercase mb-2">Platform Edukasi Bisnis & Nego</p>
+            <h1 class="text-6xl md:text-8xl emperor-name">WANG WEIZE</h1>
+            <p class="mt-4 text-red-900 font-bold italic max-w-lg mx-auto border-l-4 border-yellow-500 pl-4 bg-white/60 p-3 rounded text-sm">
+                "10 Tahun di China. Bapak gue asli Shaanxi. Ini bukan kursus receh, ini Masterclass buat nyari Cuan!"
+            </p>
+        </div>
+    </header>
+
+    <nav class="fixed bottom-0 w-full bg-[#1a1a1a] flex justify-start md:justify-center gap-1 p-2 overflow-x-auto z-50 shadow-2xl whitespace-nowrap">
+        <button onclick="tab('home')" id="n-home" class="px-5 py-3 bg-[#222] text-gray-300 font-black text-xs uppercase rounded active-nav shrink-0 transition">Beranda</button>
+        <button onclick="tab('kursus')" id="n-kursus" class="px-5 py-3 bg-[#222] text-gray-300 font-black text-xs uppercase rounded shrink-0 transition">Masterclass 30 Hari</button>
+        <button onclick="tab('shaanxi')" id="n-shaanxi" class="px-5 py-3 bg-[#222] text-gray-300 font-black text-xs uppercase rounded shrink-0 transition">Shaanxi Vault</button>
+        <button onclick="tab('bisnis')" id="n-bisnis" class="px-5 py-3 bg-[#222] text-gray-300 font-black text-xs uppercase rounded shrink-0 transition">Kamus Nego & SOP</button>
+        <button onclick="tab('video')" id="n-video" class="px-5 py-3 bg-[#222] text-gray-300 font-black text-xs uppercase rounded shrink-0 transition">TV Suhu</button>
+    </nav>
+
+    <button onclick="toggleChat()" class="fixed bottom-20 right-4 w-14 h-14 rounded-full bg-gradient-to-br from-red-700 to-red-900 border-2 border-yellow-500 text-2xl z-50 shadow-[0_4px_15px_rgba(196,30,58,0.6)] flex items-center justify-center transition hover:scale-110">🐉</button>
+    
+    <div id="chat-window" class="fixed bottom-36 right-4 w-[90%] md:w-[340px] h-[500px] bg-[#FDF6E3] border-2 border-red-900 rounded-lg scale-0 opacity-0 flex flex-col overflow-hidden z-50 shadow-2xl">
+        <div class="p-3 bg-red-900 text-yellow-500 font-black text-xs flex justify-between items-center">
+            <span class="tracking-wider">🐉 KONSULTAN BISNIS WEIZE</span>
+            <button onclick="toggleChat()" class="text-white hover:text-yellow-500 text-lg">✕</button>
+        </div>
+        <div id="chat-msgs" class="flex-grow p-4 overflow-y-auto bg-[url('https://www.transparenttextures.com/patterns/rice-paper-2.png')]">
+            <div class="chat-ai w-[90%]">
+                Nǐ hǎo bos! Gue asisten Weize. Butuh kamus instan atau strategi nego ke pabrik China?
+                <div class="mt-2 flex flex-wrap">
+                    <button type="button" class="quick-btn" onclick="quickReply('Jurus Nego')">SOP Nego</button>
+                    <button type="button" class="quick-btn" onclick="quickReply('Profil Suhu')">Profil Master</button>
+                    <button type="button" class="quick-btn" onclick="quickReply('Arti Guanxi')">Apa itu Guanxi?</button>
+                </div>
+            </div>
+        </div>
+        <form onsubmit="askLocalAI(event)" class="p-2 flex gap-2 bg-[#1a1a1a] border-t border-red-900">
+            <input id="ai-in" type="text" class="flex-grow rounded px-3 py-2 text-xs font-bold bg-[#333] text-white border border-gray-600 focus:outline-none focus:border-yellow-500" placeholder="Ketik pertanyaan...">
+            <button type="submit" class="bg-yellow-500 text-red-900 px-4 py-2 rounded font-black uppercase hover:bg-yellow-400">Gas</button>
+        </form>
+    </div>
+
+    <main class="max-w-4xl mx-auto space-y-6 p-4 md:p-6 relative z-10 w-full">
+
+        <div id="home" class="tab-content">
+            <div class="glass-scroll text-center">
+                <h2 class="text-3xl font-black text-red-900 uppercase tracking-wide">Pusat Otoritas Mandarin</h2>
+                <p class="text-sm font-bold opacity-80 mt-2">Bukan teori buku, ini ilmu lapangan. Siapkan mentalmu buat nyari Cuan.</p>
+                
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-6 border-2 border-red-900 bg-white rounded flex flex-col items-center justify-center text-center transition hover:shadow-[4px_4px_0_#C41E3A]">
+                        <span class="text-5xl mb-2">📚</span>
+                        <h3 class="font-black text-lg text-red-900">Kurikulum 30 Hari</h3>
+                        <p class="text-xs font-bold text-gray-600 mt-1">Pondasi nada, nulis, dan bicara.</p>
+                        <button onclick="tab('kursus')" class="mt-4 bg-red-900 text-white px-4 py-2 text-xs font-bold rounded hover:bg-red-800">Mulai Belajar</button>
+                    </div>
+                    <div class="p-6 border-2 border-red-900 bg-white rounded flex flex-col items-center justify-center text-center transition hover:shadow-[4px_4px_0_#C41E3A]">
+                        <span class="text-5xl mb-2">💼</span>
+                        <h3 class="font-black text-lg text-red-900">SOP Nego & Bisnis</h3>
+                        <p class="text-xs font-bold text-gray-600 mt-1">Mentalitas pabrik & jurus diskon.</p>
+                        <button onclick="tab('bisnis')" class="mt-4 bg-red-900 text-white px-4 py-2 text-xs font-bold rounded hover:bg-red-800">Buka Kamus</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-scroll bg-gradient-to-br from-red-950 to-black text-yellow-500 border-yellow-500">
+                <h2 class="text-2xl font-black mb-4 border-b-2 border-yellow-500 pb-2">🧬 OTORITAS NATIVE (PROFIL DNA)</h2>
+                <div class="grid grid-cols-3 gap-2 my-4 text-center">
+                    <div class="p-3 border border-yellow-600/50 bg-black/50 rounded"><h4 class="font-black text-xl">50%</h4><p class="text-[10px] uppercase text-red-400">Shaanxi</p></div>
+                    <div class="p-3 border border-yellow-600/50 bg-black/50 rounded"><h4 class="font-black text-xl">25%</h4><p class="text-[10px] uppercase text-red-400">Hokkian</p></div>
+                    <div class="p-3 border border-yellow-600/50 bg-black/50 rounded"><h4 class="font-black text-xl">25%</h4><p class="text-[10px] uppercase text-red-400">Medan</p></div>
+                </div>
+                <div class="space-y-2 text-xs mt-4">
+                    <div class="flex justify-between border-b border-yellow-900/50 pb-1"><span class="text-gray-300">Pendidikan:</span><span class="font-black">8 Thn di China, 4 Thn di Indo</span></div>
+                    <div class="flex justify-between border-b border-yellow-900/50 pb-1"><span class="text-gray-300">Bahasa Native:</span><span class="font-black">Mandarin Shaanxi & Medan Gaul</span></div>
+                    <div class="flex justify-between pt-1"><span class="text-gray-300">Status Marga:</span><span class="font-black text-white">Marga 汪 Tunggal di Medan</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="kursus" class="tab-content hidden-tab space-y-6">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-black text-red-900">MASTERCLASS 30 HARI</h2>
+                <p class="text-sm font-bold opacity-80 mt-1">Kerjakan berurutan. Tandai jika sudah paham.</p>
+                <div class="mt-4 inline-block bg-white border border-gray-300 rounded-full px-4 py-2 text-xs font-bold shadow-sm">
+                    Progres Belajar: <span id="progress-text" class="text-red-600 font-black">0/30 Hari</span>
+                </div>
+            </div>
+
+            <div class="glass-scroll">
+                <div class="day-header">
+                    <h2 class="text-xl font-black text-red-900">HARI 1: Pondasi Suara Langit</h2>
+                    <div class="progress-check" id="check-day1" onclick="toggleProgress('day1')">⭕ Belum Selesai</div>
+                </div>
+                
+                <p class="text-xs font-bold mb-3 uppercase tracking-wider text-gray-500">A. Pengenalan 4 Nada (Klik Audio)</p>
+                <div class="grid grid-cols-4 gap-2 mb-6">
+                    <button onclick="speak('mā')" class="bg-white border-2 border-red-900 font-black p-3 rounded text-center hover:bg-red-50 transition">mā<br><span class="text-[9px] font-normal text-gray-500">Datar</span></button>
+                    <button onclick="speak('má')" class="bg-white border-2 border-red-900 font-black p-3 rounded text-center hover:bg-red-50 transition">má<br><span class="text-[9px] font-normal text-gray-500">Naik</span></button>
+                    <button onclick="speak('mǎ')" class="bg-white border-2 border-red-900 font-black p-3 rounded text-center hover:bg-red-50 transition">mǎ<br><span class="text-[9px] font-normal text-gray-500">Lekuk</span></button>
+                    <button onclick="speak('mà')" class="bg-white border-2 border-red-900 font-black p-3 rounded text-center hover:bg-red-50 transition">mà<br><span class="text-[9px] font-normal text-gray-500">Hentak</span></button>
+                </div>
+
+                <div class="bg-[#f8f9fa] p-4 border border-gray-200 rounded">
+                    <p class="text-xs font-bold mb-2 uppercase tracking-wider text-gray-500">B. Laboratorium Suara (Praktek Mic)</p>
+                    <p class="text-xs mb-3 text-gray-700">Tekan mikrofon dan sebutkan <b>"Ma"</b> dengan lantang.</p>
+                    <div class="flex items-center gap-4">
+                        <button onclick="startVoiceTest('ma')" class="bg-red-900 text-white w-14 h-14 rounded-full text-xl shadow-lg flex items-center justify-center hover:scale-105 transition">🎙️</button>
+                        <div id="voice-result" class="text-xs font-bold text-gray-500 border-l-2 border-gray-300 pl-3 py-1">Menunggu input suara...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-scroll">
+                <div class="day-header">
+                    <h2 class="text-xl font-black text-red-900">HARI 2: Flashcard Kosakata Pabrik</h2>
+                    <div class="progress-check" id="check-day2" onclick="toggleProgress('day2')">⭕ Belum Selesai</div>
+                </div>
+                <p class="text-xs font-bold mb-4 text-gray-600">Klik kartu untuk membalik dan melihat arti. (Jangan dihafal, dipahami gambarnya).</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div class="flashcard-container" onclick="this.querySelector('.flashcard').classList.toggle('flipped')">
+                        <div class="flashcard">
+                            <div class="flashcard-front">
+                                <span class="text-5xl font-['Ma_Shan_Zheng'] text-red-900">钱</span>
+                                <span class="text-xs font-bold mt-2 text-gray-500">Klik untuk arti</span>
+                            </div>
+                            <div class="flashcard-back">
+                                <span class="text-xl font-black">Qián</span>
+                                <span class="text-sm mt-1">Uang / Duit</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard-container" onclick="this.querySelector('.flashcard').classList.toggle('flipped')">
+                        <div class="flashcard">
+                            <div class="flashcard-front">
+                                <span class="text-5xl font-['Ma_Shan_Zheng'] text-red-900">厂</span>
+                                <span class="text-xs font-bold mt-2 text-gray-500">Klik untuk arti</span>
+                            </div>
+                            <div class="flashcard-back">
+                                <span class="text-xl font-black">Chǎng</span>
+                                <span class="text-sm mt-1">Pabrik</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard-container" onclick="this.querySelector('.flashcard').classList.toggle('flipped')">
+                        <div class="flashcard">
+                            <div class="flashcard-front">
+                                <span class="text-5xl font-['Ma_Shan_Zheng'] text-red-900">货</span>
+                                <span class="text-xs font-bold mt-2 text-gray-500">Klik untuk arti</span>
+                            </div>
+                            <div class="flashcard-back">
+                                <span class="text-xl font-black">Huò</span>
+                                <span class="text-sm mt-1">Barang / Stok</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-scroll">
+                <div class="day-header">
+                    <h2 class="text-xl font-black text-red-900">HARI 3: Papan Tulis Menjiplak</h2>
+                    <div class="progress-check" id="check-day3" onclick="toggleProgress('day3')">⭕ Belum Selesai</div>
+                </div>
+                <p class="text-xs font-bold mb-4 text-gray-600">Tebalkan huruf "Orang" di bawah. Aturan: Atas ke bawah, Kiri ke kanan.</p>
+                
+                <div class="text-center">
+                    <div class="relative bg-white p-2 border-4 border-double border-red-900 inline-block w-[240px] h-[240px] shadow-sm cursor-crosshair">
+                        <div class="ghost-bg">人</div>
+                        <canvas id="paint" width="220" height="220" class="absolute top-2 left-2 z-10"></canvas>
+                    </div>
+                    <div class="mt-4 flex justify-center gap-3">
+                        <button onclick="clearCanvas()" class="px-5 py-2 bg-gray-800 text-white font-bold text-xs rounded hover:bg-black transition">HAPUS TINTA</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="shaanxi" class="tab-content hidden-tab">
+            <div class="glass-scroll bg-gradient-to-br from-[#2a0808] to-black text-white border-red-900">
+                <h2 class="text-3xl font-black text-yellow-500 mb-2">SHAANXI VAULT 陕西</h2>
+                <p class="text-xs text-gray-400 mb-6">Materi tingkat lanjut. Pelajari logat keras ini biar dihargai sebagai Boss di China.</p>
+                
+                <div class="space-y-4">
+                    <div class="p-4 bg-white/5 border border-yellow-500/30 rounded hover:bg-white/10 transition">
+                        <h4 class="font-black text-yellow-500 text-lg">"Apaan tuh?"</h4>
+                        <div class="flex justify-between items-center mt-2">
+                            <div>
+                                <p class="text-[10px] text-gray-400 uppercase">Standar (Buku)</p>
+                                <p class="text-sm font-bold">Shénme? (什么?)</p>
+                            </div>
+                            <button onclick="speak('Shénme')" class="text-2xl hover:scale-110 transition">🔉</button>
+                        </div>
+                        <div class="flex justify-between items-center mt-3 border-t border-white/10 pt-3">
+                            <div>
+                                <p class="text-[10px] text-yellow-500 uppercase font-black">Shaanxi Native (Jalanan)</p>
+                                <p class="text-lg font-black text-red-400">Sā (撒)</p>
+                            </div>
+                            <button onclick="alert('Ngomong Sā harus pendek, padat, dari perut!')" class="text-2xl hover:scale-110 transition">📢</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="bisnis" class="tab-content hidden-tab space-y-6">
+            <div class="glass-scroll">
+                <h2 class="text-2xl font-black text-red-900 border-b-2 border-red-900 pb-2 mb-4">SOP NEGO PABRIK (FLOWCHART)</h2>
+                <div class="space-y-2">
+                    <div class="bg-gray-100 p-3 rounded border-l-4 border-gray-400">
+                        <p class="text-[10px] font-black uppercase text-gray-500">Step 1: Tanya Harga</p>
+                        <p class="font-bold text-sm">"Zhège duōshǎo qián?" (Ini berapa harganya?)</p>
+                    </div>
+                    <div class="text-center text-red-900 font-black">⬇️</div>
+                    <div class="bg-red-50 p-3 rounded border-l-4 border-red-500">
+                        <p class="text-[10px] font-black uppercase text-red-500">Step 2: Reaksi Kaget (Wajib)</p>
+                        <p class="font-bold text-sm">"Wā! Tài guì le!" (Waduh! Kemahalan banget!)</p>
+                    </div>
+                    <div class="text-center text-red-900 font-black">⬇️</div>
+                    <div class="bg-yellow-50 p-3 rounded border-l-4 border-yellow-500">
+                        <p class="text-[10px] font-black uppercase text-yellow-600">Step 3: Tekan Diskon</p>
+                        <p class="font-bold text-sm">"Piányi diǎnr ba, wǒ mǎi duō." (Murahin lah, gue beli banyak nih.)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-scroll">
+                <h2 class="text-xl font-black text-red-900 mb-4">Simulasi Dialog (A/B)</h2>
+                <div class="p-4 bg-white border border-gray-200 rounded">
+                    <p class="text-xs font-bold text-blue-600 mb-1">Supplier 🏭</p>
+                    <div class="flex items-center gap-2 mb-4">
+                        <button onclick="speak('Zhège wǔshí kuài')" class="text-xl">🔊</button>
+                        <span class="text-sm font-bold bg-gray-100 px-3 py-1 rounded">"Zhège 50 kuài." (Ini 50 RMB)</span>
+                    </div>
+                    
+                    <p class="text-xs font-bold text-red-600 mb-1">Wang Weize (Lu) 🐉</p>
+                    <div class="flex items-center gap-2">
+                        <button onclick="speak('Tài guì le, sānshí kuài zěnmeyàng')" class="text-xl">🔊</button>
+                        <span class="text-sm font-bold bg-red-50 px-3 py-1 rounded border border-red-200">"Tài guì le, 30 kuài zěnmeyàng?" (Kemahalan, 30 RMB gimana?)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="video" class="tab-content hidden-tab">
+            <div class="glass-scroll">
+                <h2 class="text-2xl font-black text-red-900 border-b-2 border-red-900 pb-2 mb-4">TV SUHU WEIZE</h2>
+                <p class="text-xs text-gray-600 mb-4 font-bold">Nonton video edukasi ini biar makin paham praktek lapangannya.</p>
+                <div class="border-4 border-red-900 shadow-[4px_4px_0_#C41E3A] rounded overflow-hidden">
+                    <iframe width="100%" height="220" src="https://www.youtube.com/embed/8eW7O_z78wE" title="Belajar Mandarin" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // === 1. SISTEM TAB NAVIGASI ===
+        function tab(id) {
+            ['home', 'profil', 'kursus', 'shaanxi', 'bisnis', 'video'].forEach(t => {
+                let el = document.getElementById(t);
+                if(el) el.classList.add('hidden-tab');
+                let nav = document.getElementById('n-' + t);
+                if(nav) nav.classList.remove('active-nav');
+            });
+            // Gabung profil ke home logic (karena UI digabung)
+            let targetId = (id === 'profil') ? 'home' : id;
+            document.getElementById(targetId).classList.remove('hidden-tab');
+            
+            let targetNav = document.getElementById('n-' + id);
+            if(targetNav) targetNav.classList.add('active-nav');
+            window.scrollTo({top:0, behavior:'smooth'});
+        }
+
+        // === 2. TEXT-TO-SPEECH (AUDIO) ===
+        function speak(text) { 
+            if(!window.speechSynthesis) return alert('Browser tidak mendukung audio.');
+            window.speechSynthesis.cancel();
+            let msg = new SpeechSynthesisUtterance(text); 
+            msg.lang = 'zh-CN'; 
+            msg.rate = 0.85;
+            window.speechSynthesis.speak(msg);
+        }
+
+        // === 3. SPEECH-TO-TEXT (MIC TEST) ===
+        function startVoiceTest(targetWord) {
+            let box = document.getElementById('voice-result');
+            if (!('webkitSpeechRecognition' in window)) { 
+                box.innerHTML = "<span class='text-red-500'>Browser tidak mendukung Mic. Gunakan Chrome.</span>"; 
+                return; 
+            }
+            let rec = new webkitSpeechRecognition(); 
+            rec.lang = 'zh-CN'; 
+            rec.interimResults = false;
+            
+            box.innerHTML = "<span class='text-blue-500 animate-pulse'>Sedang mendengarkan... Ucapkan sekarang!</span>";
+            rec.start();
+            
+            rec.onresult = function(e) {
+                let res = e.results[0][0].transcript.toLowerCase();
+                if (res.includes('ma') || res.includes('吗') || res.includes('妈') || res.includes('马')) {
+                    box.innerHTML = `Suara terdeteksi: <b>"${res}"</b> <br><span class='text-green-600 font-black'>✅ Tepat! Pengucapan sangat baik.</span>`;
+                } else { 
+                    box.innerHTML = `Suara terdeteksi: <b>"${res}"</b> <br><span class='text-red-500 font-black'>❌ Kurang tepat. Coba ulangi lagi.</span>`; 
+                }
+            };
+            rec.onerror = function() { box.innerHTML = "<span class='text-red-500'>Error. Pastikan izin Mikrofon aktif.</span>"; };
+        }
+
+        // === 4. CANVAS GHOST TRACE (PAPAN TULIS) ===
+        const canvas = document.getElementById('paint');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        
+        function getCanvasPos(e) {
+            let rect = canvas.getBoundingClientRect();
+            let cX = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+            let cY = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+            return { 
+                x: (cX - rect.left) * (canvas.width / rect.width), 
+                y: (cY - rect.top) * (canvas.height / rect.height) 
+            };
+        }
+        
+        canvas.addEventListener('mousedown', (e) => { isDrawing = true; draw(e); });
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', () => { isDrawing = false; ctx.beginPath(); });
+        
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); isDrawing = true; draw(e); }, {passive:false});
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, {passive:false});
+        window.addEventListener('touchend', () => { isDrawing = false; ctx.beginPath(); });
+        
+        function draw(e) {
+            if(!isDrawing) return;
+            let pos = getCanvasPos(e);
+            ctx.lineWidth = 14; 
+            ctx.lineCap = 'round'; 
+            ctx.lineJoin = 'round'; 
+            ctx.strokeStyle = '#1a1a1a';
+            ctx.lineTo(pos.x, pos.y); 
+            ctx.stroke(); 
+            ctx.beginPath(); 
+            ctx.moveTo(pos.x, pos.y);
+        }
+        
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        // === 5. PROGRESS TRACKER (CHECKLIST) ===
+        let learningProgress = JSON.parse(localStorage.getItem('weize_progress')) || { day1: false, day2: false, day3: false };
+        
+        function updateProgressUI() {
+            let completed = 0;
+            const totalDays = 30; // Total kurikulum
+
+            // Update UI untuk hari yang ada di demo
+            ['day1', 'day2', 'day3'].forEach(day => {
+                let btn = document.getElementById('check-' + day);
+                if(btn) {
+                    if(learningProgress[day]) {
+                        btn.classList.add('done');
+                        btn.innerHTML = '✅ Selesai';
+                        completed++;
+                    } else {
+                        btn.classList.remove('done');
+                        btn.innerHTML = '⭕ Belum Selesai';
+                    }
+                }
+            });
+            
+            document.getElementById('progress-text').innerText = `${completed} Hari Selesai`;
+        }
+
+        function toggleProgress(day) {
+            learningProgress[day] = !learningProgress[day];
+            localStorage.setItem('weize_progress', JSON.stringify(learningProgress));
+            updateProgressUI();
+        }
+
+        // === 6. AI KONSULTAN BISNIS (LOKAL) ===
+        function toggleChat() { 
+            let w = document.getElementById('chat-window'); 
+            w.classList.toggle('scale-0'); 
+            w.classList.toggle('opacity-0'); 
+        }
+        
+        function quickReply(text) { 
+            document.getElementById('ai-in').value = text; 
+            askLocalAI(new Event('submit')); 
+        }
+
+        const AI_KNOWLEDGE = {
+            profil: "Gue Wang Weize. Lahir Medan 1998, belajar 8 tahun di Shaanxi China. Gue master bisnis dan nego. Gak ada cerita boncos kalau lu pake strategi gue.",
+            nego: "SOP Nego: 1. Tanya harga. 2. Pura-pura kaget 'Tài guì le!'. 3. Tekan dengan 'Piányi diǎnr ba'. Jangan pernah terima harga pertama!",
+            guanxi: "**Guanxi (关系)** itu koneksi/relasi. Di China, bisnis itu bukan cuma soal kontrak, tapi soal seberapa dalem lu kenal bosnya. Sering-sering ngajak makan bareng!",
+            default: "Gue Konsultan Bisnis. Silakan tanya soal:\n- Profil Suhu\n- Jurus Nego\n- Arti Guanxi\n- Cara dapet Cuan."
+        };
+
+        function askLocalAI(e) {
+            if(e) e.preventDefault();
+            let input = document.getElementById('ai-in');
+            let msg = input.value.trim();
+            if(!msg) return;
+
+            let box = document.getElementById('chat-msgs');
+            box.innerHTML += `<div class="chat-user">${msg}</div><div style="clear:both"></div>`;
+            input.value = "";
+
+            let msgLower = msg.toLowerCase();
+            let reply = AI_KNOWLEDGE.default;
+            if(msgLower.includes('profil') || msgLower.includes('siapa') || msgLower.includes('cerita')) reply = AI_KNOWLEDGE.profil;
+            if(msgLower.includes('nego') || msgLower.includes('jurus') || msgLower.includes('diskon')) reply = AI_KNOWLEDGE.nego;
+            if(msgLower.includes('guanxi') || msgLower.includes('relasi') || msgLower.includes('arti')) reply = AI_KNOWLEDGE.guanxi;
+
+            // Simulasi mikir
+            setTimeout(() => {
+                box.innerHTML += `<div class="chat-ai">${marked.parse(reply)}</div><div style="clear:both"></div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 600);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // === 7. INITIALIZATION ===
+        window.onload = () => {
+            updateProgressUI();
+            tab(localStorage.getItem("lastTab") || "home");
+        };
+    </script>
+</body>
+</html>
